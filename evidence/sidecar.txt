@@ -1,0 +1,67 @@
+# Попытка 1: kind load docker-image busybox:1.36 — ошибка (многоплатформенный образ)
+ERROR: failed to load image: ... ctr: content digest sha256:71b0cbca...: not found
+# Решение: локальная сборка sidecar/Dockerfile → sidecar-check:1.0.0
+
+$ docker build -t sidecar-check:1.0.0 sidecar
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 407B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/busybox:1.36
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/1] FROM docker.io/library/busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+#4 resolve docker.io/library/busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662 0.0s done
+#4 DONE 0.0s
+
+#4 [1/1] FROM docker.io/library/busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+#4 CACHED
+
+#5 exporting to image
+#5 exporting layers done
+#5 exporting manifest sha256:90177a78c724325186a858c441d0dad05f1421a9a93cbeb7235e21c8091e43e6 done
+#5 exporting config sha256:d7ec1143d9abcd4b876e52d541b104e6d704cb610237a9332908a013399ec828 done
+#5 exporting attestation manifest sha256:93d745550327ce58f57f361a1428c83cfc4a42a116cf9edccdabe9539c048a8f 0.0s done
+#5 exporting manifest list sha256:0821a442d3ac172c586ea239513cecea3687e3abab9a5164a9b4a9ccbd7665ca 0.0s done
+#5 naming to docker.io/library/sidecar-check:1.0.0 done
+#5 unpacking to docker.io/library/sidecar-check:1.0.0 done
+#5 DONE 0.1s
+
+$ kind load docker-image sidecar-check:1.0.0 --name devops-lab
+Image: "sidecar-check:1.0.0" with ID "sha256:0821a442d3ac172c586ea239513cecea3687e3abab9a5164a9b4a9ccbd7665ca" not yet present on node "devops-lab-control-plane", loading...
+
+$ kubectl apply -f manifests/pod-sidecar.yaml
+pod/auto-service-sidecar created
+
+$ kubectl wait --for=condition=Ready pod/auto-service-sidecar -n student-lab --timeout=120s
+pod/auto-service-sidecar condition met
+
+$ kubectl get pod auto-service-sidecar -n student-lab -o wide
+NAME                   READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+auto-service-sidecar   2/2     Running   0          1s    10.244.0.9   devops-lab-control-plane   <none>           <none>
+
+$ kubectl get pod auto-service-sidecar -n student-lab -o jsonpath=(имя, ready, образ контейнеров)
+auto-service	true	docker.io/library/auto-service:1.0.0
+sidecar-check	true	docker.io/library/sidecar-check:1.0.0
+
+$ kubectl logs auto-service-sidecar -n student-lab -c sidecar-check
+2026-12-11T01:02:31Z OK   {"status":"healthy","version":"1.0.0-kubernetes","uptime_seconds":0}
+2026-12-11T01:02:41Z OK   {"status":"healthy","version":"1.0.0-kubernetes","uptime_seconds":10}
+2026-12-11T01:02:51Z OK   {"status":"healthy","version":"1.0.0-kubernetes","uptime_seconds":20}
+2026-12-11T01:03:01Z OK   {"status":"healthy","version":"1.0.0-kubernetes","uptime_seconds":30}
+
+$ kubectl logs auto-service-sidecar -n student-lab -c auto-service
+[GIN] 2026/12/11 - 01:02:31 | 200 |      37.192µs |       127.0.0.1 | GET      "/health"
+[GIN] 2026/12/11 - 01:02:41 | 200 |      69.906µs |       127.0.0.1 | GET      "/health"
+[GIN] 2026/12/11 - 01:02:51 | 200 |      26.391µs |       127.0.0.1 | GET      "/health"
+[GIN] 2026/12/11 - 01:03:01 | 200 |      25.951µs |       127.0.0.1 | GET      "/health"
+
+$ kubectl exec -n student-lab auto-service-sidecar -c sidecar-check -- id
+uid=65534(nobody) gid=65534(nobody) groups=65534(nobody)
+

@@ -1,0 +1,10 @@
+$ kubectl apply --dry-run=server -f manifests/namespace.yaml
+namespace/student-lab created (server dry run)
+
+$ kubectl apply -f manifests/namespace.yaml
+namespace/student-lab created
+
+$ kubectl get namespace student-lab --show-labels
+NAME          STATUS   AGE   LABELS
+student-lab   Active   0s    course=virtualization,kubernetes.io/metadata.name=student-lab
+

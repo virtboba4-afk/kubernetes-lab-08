@@ -1,0 +1,22 @@
+$ kubectl get pods -n student-lab
+NAME               READY   STATUS    RESTARTS   AGE
+auto-service-pod   1/1     Running   0          14s
+
+$ kubectl delete pod auto-service-pod -n student-lab
+pod "auto-service-pod" deleted from student-lab namespace
+
+$ kubectl get pods -n student-lab
+No resources found in student-lab namespace.
+
+# через 5 секунд Pod не появился: у standalone Pod нет контроллера
+
+$ kubectl apply -f manifests/pod.yaml
+pod/auto-service-pod created
+
+$ kubectl wait --for=condition=Ready pod/auto-service-pod -n student-lab --timeout=120s
+pod/auto-service-pod condition met
+
+$ kubectl get pods -n student-lab -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+auto-service-pod   1/1     Running   0          0s    10.244.0.6   devops-lab-control-plane   <none>           <none>
+

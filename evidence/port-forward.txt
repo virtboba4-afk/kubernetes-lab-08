@@ -1,0 +1,10 @@
+$ kubectl port-forward -n student-lab pod/auto-service-pod 8080:8080   (в отдельном терминале)
+Forwarding from 127.0.0.1:8080 -> 8080
+Forwarding from [::1]:8080 -> 8080
+
+$ curl http://localhost:8080/health
+{"status":"healthy","version":"1.0.0-kubernetes","uptime_seconds":3}
+$ curl http://localhost:8080/ready
+{"status":"ready"}
+$ curl http://localhost:8080/metrics
+{"goroutines":7,"memory_usage_mb":0,"cpu_cores":16}

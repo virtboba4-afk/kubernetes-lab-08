@@ -1,0 +1,66 @@
+$ kubectl describe pod auto-service-pod -n student-lab
+Name:             auto-service-pod
+Namespace:        student-lab
+Priority:         0
+Service Account:  default
+Node:             devops-lab-control-plane/172.24.0.2
+Start Time:       Fri, 11 Dec 2026 05:59:02 +0500
+Labels:           app.kubernetes.io/name=auto-service
+                  app.kubernetes.io/version=1.0.0
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.5
+IPs:
+  IP:  10.244.0.5
+Containers:
+  auto-service:
+    Container ID:   containerd://4917a01e2669437088109603d69968c4f3311981f4182ed5f4f9a7f18b06e52a
+    Image:          auto-service:1.0.0
+    Image ID:       docker.io/library/import-2026-12-11@sha256:1604f110e4e97d3b9cb24e923149544d111b4307fa6439bb7c88cc2eb1683bed
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Fri, 11 Dec 2026 05:59:02 +0500
+    Ready:          True
+    Restart Count:  0
+    Environment:
+      APP_VERSION:  1.0.0-kubernetes
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-sdpk8 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-sdpk8:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  0s    default-scheduler  Successfully assigned student-lab/auto-service-pod to devops-lab-control-plane
+  Normal  Pulled     0s    kubelet            spec.containers{auto-service}: Container image "auto-service:1.0.0" already present on machine and can be accessed by the pod
+  Normal  Created    0s    kubelet            spec.containers{auto-service}: Container created
+  Normal  Started    0s    kubelet            spec.containers{auto-service}: Container started
+
+$ kubectl logs auto-service-pod -n student-lab
+
+$ kubectl exec -n student-lab auto-service-pod -- id
+uid=100(appuser) gid=101(appgroup) groups=101(appgroup)
+
+# логи после запросов через port-forward
+$ kubectl logs auto-service-pod -n student-lab
+[GIN] 2026/12/11 - 00:59:06 | 200 |      59.185µs |       127.0.0.1 | GET      "/health"
+[GIN] 2026/12/11 - 00:59:06 | 200 |      39.767µs |       127.0.0.1 | GET      "/ready"
+[GIN] 2026/12/11 - 00:59:06 | 200 |      490.64µs |       127.0.0.1 | GET      "/metrics"
+

@@ -1,0 +1,43 @@
+# Задание 4.1, вариант А: Pod из двух контейнеров.
+# sidecar-check каждые 10 секунд проверяет http://localhost:8080/health и пишет результат в stdout.
+# Контейнеры одного Pod делят network namespace, поэтому localhost:8080 — это auto-service.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: auto-service-sidecar
+  namespace: student-lab
+  labels:
+    app.kubernetes.io/name: auto-service
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/component: sidecar-demo
+spec:
+  containers:
+    - name: auto-service
+      image: auto-service:1.0.0
+      imagePullPolicy: Never
+      ports:
+        - name: http
+          containerPort: 8080
+      env:
+        - name: APP_VERSION
+          value: "1.0.0-kubernetes"
+
+    - name: sidecar-check
+      image: sidecar-check:1.0.0
+      imagePullPolicy: Never          # образ загружен в kind заранее: kind load docker-image sidecar-check:1.0.0
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          while true; do
+            TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            if BODY=$(wget -q -T 3 -O - http://localhost:8080/health 2>&1); then
+              echo "$TS OK   $BODY"
+            else
+              echo "$TS FAIL $BODY"
+            fi
+            sleep 10
+          done
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534              # nobody: sidecar-у права root не нужны
+        allowPrivilegeEscalation: false

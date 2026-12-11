@@ -1,0 +1,10 @@
+# Дополнительно: что будет без kind load (образ не загружен в узел, imagePullPolicy: Never)
+pod/missing-image-pod created
+$ kubectl get pod missing-image-pod -n student-lab
+NAME                READY   STATUS              RESTARTS   AGE
+missing-image-pod   0/1     ErrImageNeverPull   0          7s
+
+$ kubectl get events -n student-lab --sort-by=.metadata.creationTimestamp | grep missing-image
+7s          Normal    Scheduled           pod/missing-image-pod   Successfully assigned student-lab/missing-image-pod to devops-lab-control-plane
+6s          Warning   ErrImageNeverPull   pod/missing-image-pod   Container image "auto-service:9.9.9" is not present with pull policy of Never
+6s          Warning   Failed              pod/missing-image-pod   Error: ErrImageNeverPull

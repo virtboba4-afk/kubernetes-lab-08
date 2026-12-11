@@ -1,0 +1,46 @@
+$ kubectl get nodes
+NAME                       STATUS   ROLES           AGE   VERSION
+devops-lab-control-plane   Ready    control-plane   27s   v1.37.0
+
+$ kubectl explain pod.spec.containers.imagePullPolicy
+KIND:       Pod
+VERSION:    v1
+
+FIELD: imagePullPolicy <string>
+ENUM:
+    Always
+    IfNotPresent
+    Never
+
+DESCRIPTION:
+    Image pull policy. One of Always, Never, IfNotPresent. Defaults to Always if
+    :latest tag is specified, or IfNotPresent otherwise. Cannot be updated. More
+    info: https://kubernetes.io/docs/concepts/containers/images#updating-images
+    
+    Possible enum values:
+     - `"Always"` means that kubelet always attempts to pull the latest image.
+    Container will fail If the pull fails.
+     - `"IfNotPresent"` means that kubelet pulls if the image isn't present on
+    disk. Container will fail if the image isn't present and the pull fails.
+     - `"Never"` means that kubelet never pulls an image, but only uses a local
+    image. Container will fail if the image isn't present
+    
+
+
+$ kubectl apply --dry-run=server -f manifests/pod.yaml
+pod/auto-service-pod created (server dry run)
+
+$ kubectl apply -f manifests/pod.yaml
+pod/auto-service-pod created
+
+$ kubectl get pods -n student-lab -o wide
+NAME               READY   STATUS              RESTARTS   AGE   IP       NODE                       NOMINATED NODE   READINESS GATES
+auto-service-pod   0/1     ContainerCreating   0          0s    <none>   devops-lab-control-plane   <none>           <none>
+
+$ kubectl wait --for=condition=Ready pod/auto-service-pod -n student-lab --timeout=120s
+pod/auto-service-pod condition met
+
+$ kubectl get pods -n student-lab -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+auto-service-pod   1/1     Running   0          0s    10.244.0.5   devops-lab-control-plane   <none>           <none>
+

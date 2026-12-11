@@ -1,0 +1,9 @@
+$ docker image ls auto-service:1.0.0
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+auto-service:1.0.0   87b0e80fca10       32.8MB         8.85MB        
+
+$ kind load docker-image auto-service:1.0.0 --name devops-lab
+Image: "auto-service:1.0.0" with ID "sha256:87b0e80fca10219c84eb1077945f0a5c7246afed463a72f9414065cdf03a5b7b" not yet present on node "devops-lab-control-plane", loading...
+
+$ docker exec devops-lab-control-plane crictl images | grep auto-service
+docker.io/library/auto-service                  1.0.0                630dcbfddd6b3       8.84MB

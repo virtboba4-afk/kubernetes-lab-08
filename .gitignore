@@ -1,0 +1,4 @@
+# kubeconfig с credentials в репозиторий не добавляем
+kubeconfig*
+*.kubeconfig
+.kube/
